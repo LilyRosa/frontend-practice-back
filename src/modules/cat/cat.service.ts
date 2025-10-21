@@ -1,26 +1,43 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCatDto } from './dto/create-cat.dto';
 import { UpdateCatDto } from './dto/update-cat.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Cat } from './entities/cat.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class CatService {
-  create(createCatDto: CreateCatDto) {
-    return 'This action adds a new cat';
+  constructor(
+    @InjectRepository(Cat)
+    private readonly catRepository: Repository<Cat>,
+  ) {}
+
+  async create(createCatDto: CreateCatDto): Promise<Cat> {
+    const cat = this.catRepository.create(createCatDto);
+    return this.catRepository.save(cat);
   }
 
-  findAll() {
-    return `This action returns all cat`;
+  async findAll(): Promise<Cat[]> {
+    return this.catRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} cat`;
+  async findById(id: number): Promise<Cat> {
+    const cat = await this.catRepository.findOne({ where: { id: id } });
+
+    if (!cat) {
+      throw new NotFoundException(`Gato con id ${id} no encontrado`);
+    }
+    return cat;
   }
 
-  update(id: number, updateCatDto: UpdateCatDto) {
-    return `This action updates a #${id} cat`;
+  async update(id: number, updateCatDto: UpdateCatDto): Promise<Cat> {
+    const cat = await this.findById(id);
+    Object.assign(cat, updateCatDto);
+    return this.catRepository.save(cat);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} cat`;
+  async remove(id: number): Promise<void> {
+    const cat = await this.findById(id);
+    await this.catRepository.remove(cat);
   }
 }

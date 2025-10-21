@@ -1,26 +1,51 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePlacesOfWorldDto } from './dto/create-places-of-world.dto';
 import { UpdatePlacesOfWorldDto } from './dto/update-places-of-world.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { PlacesOfWorld } from './entities/places-of-world.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class PlacesOfWorldService {
-  create(createPlacesOfWorldDto: CreatePlacesOfWorldDto) {
-    return 'This action adds a new placesOfWorld';
+  constructor(
+    @InjectRepository(PlacesOfWorld)
+    private readonly placesOfWorldRepository: Repository<PlacesOfWorld>,
+  ) {}
+
+  async create(
+    createPlacesOfWorldDto: CreatePlacesOfWorldDto,
+  ): Promise<PlacesOfWorld> {
+    const place = this.placesOfWorldRepository.create(createPlacesOfWorldDto);
+    return this.placesOfWorldRepository.save(place);
   }
 
-  findAll() {
-    return `This action returns all placesOfWorld`;
+  async findAll(): Promise<PlacesOfWorld[]> {
+    return this.placesOfWorldRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} placesOfWorld`;
+  async findById(id: number): Promise<PlacesOfWorld> {
+    const place = await this.placesOfWorldRepository.findOne({
+      where: { id: id },
+    });
+
+    if (!place) {
+      throw new NotFoundException(`Lugar con id ${id} no encontrado`);
+    }
+
+    return place;
   }
 
-  update(id: number, updatePlacesOfWorldDto: UpdatePlacesOfWorldDto) {
-    return `This action updates a #${id} placesOfWorld`;
+  async update(
+    id: number,
+    updatePlacesOfWorldDto: UpdatePlacesOfWorldDto,
+  ): Promise<PlacesOfWorld> {
+    const place = await this.findById(id);
+    Object.assign(place, updatePlacesOfWorldDto);
+    return this.placesOfWorldRepository.save(place);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} placesOfWorld`;
+  async remove(id: number): Promise<void> {
+    const place = await this.findById(id);
+    await this.placesOfWorldRepository.remove(place);
   }
 }

@@ -3,7 +3,6 @@
 import { DynamicModule } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Environment } from '../common/enum/environment.enum';
 import { ConnectOptions } from 'typeorm';
 
 export const DatabaseProvider: DynamicModule = TypeOrmModule.forRootAsync({
@@ -23,8 +22,7 @@ export const DatabaseProvider: DynamicModule = TypeOrmModule.forRootAsync({
 
       synchronize: true, // Mantener en true para la creación automática
 
-      // 💡 Asegúrate de que logging esté en true para ver las consultas SQL
-      logging: true,
+      logging: false,
     } as ConnectOptions;
 
     return dbConfig;

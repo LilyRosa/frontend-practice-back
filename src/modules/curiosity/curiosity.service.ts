@@ -1,26 +1,59 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCuriosityDto } from './dto/create-curiosity.dto';
 import { UpdateCuriosityDto } from './dto/update-curiosity.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Curiosity } from './entities/curiosity.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class CuriosityService {
-  create(createCuriosityDto: CreateCuriosityDto) {
-    return 'This action adds a new curiosity';
+  constructor(
+    @InjectRepository(Curiosity)
+    private readonly curiosityRepository: Repository<Curiosity>,
+  ) {}
+
+  async create(createCuriosityDto: CreateCuriosityDto): Promise<Curiosity> {
+    const curiosity = this.curiosityRepository.create(createCuriosityDto);
+    return this.curiosityRepository.save(curiosity);
   }
 
-  findAll() {
-    return `This action returns all curiosity`;
+  async findAll(): Promise<Curiosity[]> {
+    return this.curiosityRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} curiosity`;
+  async findById(id: number): Promise<Curiosity> {
+    const curiosity = await this.curiosityRepository.findOne({
+      where: { id: id },
+    });
+
+    if (!curiosity) {
+      throw new NotFoundException(`Curiosidad con id ${id} no encontrado`);
+    }
+    return curiosity;
   }
 
-  update(id: number, updateCuriosityDto: UpdateCuriosityDto) {
-    return `This action updates a #${id} curiosity`;
+  async findByCatId(id: number): Promise<Curiosity> {
+    const curiosity = await this.curiosityRepository.findOne({
+      where: { catId: id },
+    });
+
+    if (!curiosity) {
+      throw new NotFoundException(`Gato con id ${id} no encontrado`);
+    }
+    return curiosity;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} curiosity`;
+  async update(
+    id: number,
+    updateCuriosityDto: UpdateCuriosityDto,
+  ): Promise<Curiosity> {
+    const curiosity = await this.findById(id);
+    Object.assign(curiosity, updateCuriosityDto);
+    return this.curiosityRepository.save(curiosity);
+  }
+
+  async remove(id: number): Promise<void> {
+    const curiosity = await this.findById(id);
+    await this.curiosityRepository.remove(curiosity);
   }
 }

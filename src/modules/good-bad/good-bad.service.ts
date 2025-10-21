@@ -1,26 +1,47 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateGoodBadDto } from './dto/create-good-bad.dto';
 import { UpdateGoodBadDto } from './dto/update-good-bad.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { GoodBad } from './entities/good-bad.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class GoodBadService {
-  create(createGoodBadDto: CreateGoodBadDto) {
-    return 'This action adds a new goodBad';
+  constructor(
+    @InjectRepository(GoodBad)
+    private readonly goodBadRepository: Repository<GoodBad>,
+  ) {}
+
+  async create(createGoodBadDto: CreateGoodBadDto): Promise<GoodBad> {
+    const gb = this.goodBadRepository.create(createGoodBadDto);
+    return this.goodBadRepository.save(gb);
   }
 
-  findAll() {
-    return `This action returns all goodBad`;
+  async findAll(): Promise<GoodBad[]> {
+    return this.goodBadRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} goodBad`;
+  async findById(id: number): Promise<GoodBad> {
+    const gb = await this.goodBadRepository.findOne({ where: { id: id } });
+
+    if (!gb) {
+      throw new NotFoundException(`Mensaje con id ${id} no encontrado`);
+    }
+
+    return gb;
   }
 
-  update(id: number, updateGoodBadDto: UpdateGoodBadDto) {
-    return `This action updates a #${id} goodBad`;
+  async update(
+    id: number,
+    updateGoodBadDto: UpdateGoodBadDto,
+  ): Promise<GoodBad> {
+    const gb = await this.findById(id);
+    Object.assign(gb, updateGoodBadDto);
+    return this.goodBadRepository.save(gb);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} goodBad`;
+  async remove(id: number): Promise<void> {
+    const gb = await this.findById(id);
+    await this.goodBadRepository.remove(gb);
   }
 }

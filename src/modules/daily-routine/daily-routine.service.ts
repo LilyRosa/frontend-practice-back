@@ -1,26 +1,51 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDailyRoutineDto } from './dto/create-daily-routine.dto';
 import { UpdateDailyRoutineDto } from './dto/update-daily-routine.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DailyRoutine } from './entities/daily-routine.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class DailyRoutineService {
-  create(createDailyRoutineDto: CreateDailyRoutineDto) {
-    return 'This action adds a new dailyRoutine';
+  constructor(
+    @InjectRepository(DailyRoutine)
+    private readonly dailyRoutineRepository: Repository<DailyRoutine>,
+  ) {}
+
+  async create(
+    createDailyRoutineDto: CreateDailyRoutineDto,
+  ): Promise<DailyRoutine> {
+    const activity = this.dailyRoutineRepository.create(createDailyRoutineDto);
+    return this.dailyRoutineRepository.save(activity);
   }
 
-  findAll() {
-    return `This action returns all dailyRoutine`;
+  async findAll(): Promise<DailyRoutine[]> {
+    return this.dailyRoutineRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} dailyRoutine`;
+  async findById(id: number): Promise<DailyRoutine> {
+    const activity = await this.dailyRoutineRepository.findOne({
+      where: { id: id },
+    });
+
+    if (!activity) {
+      throw new NotFoundException(`Actividad con id ${id} no encontrado`);
+    }
+
+    return activity;
   }
 
-  update(id: number, updateDailyRoutineDto: UpdateDailyRoutineDto) {
-    return `This action updates a #${id} dailyRoutine`;
+  async update(
+    id: number,
+    updateDailyRoutineDto: UpdateDailyRoutineDto,
+  ): Promise<DailyRoutine> {
+    const activity = await this.findById(id);
+    Object.assign(activity, updateDailyRoutineDto);
+    return this.dailyRoutineRepository.save(activity);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} dailyRoutine`;
+  async remove(id: number): Promise<void> {
+    const activity = await this.findById(id);
+    await this.dailyRoutineRepository.remove(activity);
   }
 }

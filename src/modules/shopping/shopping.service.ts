@@ -1,26 +1,49 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateShoppingDto } from './dto/create-shopping.dto';
 import { UpdateShoppingDto } from './dto/update-shopping.dto';
+import { Shopping } from './entities/shopping.entity';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
 export class ShoppingService {
-  create(createShoppingDto: CreateShoppingDto) {
-    return 'This action adds a new shopping';
+  constructor(
+    @InjectRepository(Shopping)
+    private readonly shoppingRepository: Repository<Shopping>,
+  ) {}
+
+  async create(createShoppingDto: CreateShoppingDto): Promise<Shopping> {
+    const product = this.shoppingRepository.create(createShoppingDto);
+    return this.shoppingRepository.save(product);
   }
 
-  findAll() {
-    return `This action returns all shopping`;
+  async findAll(): Promise<Shopping[]> {
+    return this.shoppingRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} shopping`;
+  async findById(id: number): Promise<Shopping> {
+    const product = await this.shoppingRepository.findOne({
+      where: { id: id },
+    });
+
+    if (!product) {
+      throw new NotFoundException(`Producto con id ${id} no encontrado`);
+    }
+
+    return product;
   }
 
-  update(id: number, updateShoppingDto: UpdateShoppingDto) {
-    return `This action updates a #${id} shopping`;
+  async update(
+    id: number,
+    updateShoppingDto: UpdateShoppingDto,
+  ): Promise<Shopping> {
+    const product = await this.findById(id);
+    Object.assign(product, updateShoppingDto);
+    return this.shoppingRepository.save(product);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} shopping`;
+  async remove(id: number): Promise<void> {
+    const product = await this.findById(id);
+    await this.shoppingRepository.remove(product);
   }
 }
