@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsDate, IsEnum, IsString } from 'class-validator';
 
 export enum DayState {
   BAD = 'bad',
@@ -8,9 +9,14 @@ export enum DayState {
 
 export class CreateDaySummaryDto {
   @ApiProperty()
+  @IsEnum(DayState)
   state: DayState;
+
   @ApiProperty()
+  @IsString()
   description: string;
+
   @ApiProperty()
-  day: Date;
+  @IsDate()
+  date: Date;
 }

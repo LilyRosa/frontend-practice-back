@@ -5,6 +5,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { GoodBad } from './entities/good-bad.entity';
 import { Repository } from 'typeorm';
 
+export enum GoodBadState {
+  PRO = 'pro',
+  CONTRA = 'contra',
+}
+
 @Injectable()
 export class GoodBadService {
   constructor(
@@ -26,6 +31,18 @@ export class GoodBadService {
 
     if (!gb) {
       throw new NotFoundException(`Mensaje con id ${id} no encontrado`);
+    }
+
+    return gb;
+  }
+
+  async findByState(state: GoodBadState): Promise<GoodBad[]> {
+    const gb = await this.goodBadRepository.find({
+      where: { state: state },
+    });
+
+    if (!gb) {
+      throw new NotFoundException(`Mensaje con estado ${state} no encontrado`);
     }
 
     return gb;

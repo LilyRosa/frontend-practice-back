@@ -13,16 +13,19 @@ export class CatService {
   ) {}
 
   async create(createCatDto: CreateCatDto): Promise<Cat> {
-    const cat = this.catRepository.create(createCatDto);
+    const cat = this.catRepository.create(createCatDto as Partial<Cat>);
     return this.catRepository.save(cat);
   }
 
   async findAll(): Promise<Cat[]> {
-    return this.catRepository.find();
+    return this.catRepository.find({ relations: ['curiosities'] });
   }
 
   async findById(id: number): Promise<Cat> {
-    const cat = await this.catRepository.findOne({ where: { id: id } });
+    const cat = await this.catRepository.findOne({
+      where: { id: id },
+      relations: ['curiosities'],
+    });
 
     if (!cat) {
       throw new NotFoundException(`Gato con id ${id} no encontrado`);

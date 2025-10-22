@@ -18,7 +18,4 @@ export class Curiosity {
   @ManyToOne(() => Cat, (cat) => cat.curiosities)
   @JoinColumn({ name: 'catId' })
   cat: Cat;
-
-  @Column()
-  catId: number;
 }

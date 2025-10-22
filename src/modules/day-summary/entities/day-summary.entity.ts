@@ -18,5 +18,5 @@ export class DaySummary {
   description: string;
 
   @Column()
-  day: Date;
+  date: Date;
 }

@@ -38,11 +38,11 @@ export class CuriosityController {
     return this.curiosityService.findById(+id);
   }
 
-  @Get(':id/cat')
+  @Get('by-cat/:catId')
   @ApiOkResponse()
   @ApiOperation({ summary: 'Obtener una curiosidad dado su id' })
-  findByCatId(@Param('catId') id: string) {
-    return this.curiosityService.findByCatId(+id);
+  findByCatId(@Param('catId') catId: string) {
+    return this.curiosityService.findByCatId(+catId);
   }
 
   @Patch(':id')

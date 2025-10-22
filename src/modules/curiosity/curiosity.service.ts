@@ -24,6 +24,7 @@ export class CuriosityService {
   async findById(id: number): Promise<Curiosity> {
     const curiosity = await this.curiosityRepository.findOne({
       where: { id: id },
+      relations: ['cat'],
     });
 
     if (!curiosity) {
@@ -32,15 +33,18 @@ export class CuriosityService {
     return curiosity;
   }
 
-  async findByCatId(id: number): Promise<Curiosity> {
-    const curiosity = await this.curiosityRepository.findOne({
-      where: { catId: id },
+  async findByCatId(id: number): Promise<Curiosity[]> {
+    const curiosities = await this.curiosityRepository.find({
+      where: {
+        cat: { id: id },
+      },
+      relations: ['cat'],
     });
 
-    if (!curiosity) {
+    if (!curiosities || curiosities.length === 0) {
       throw new NotFoundException(`Gato con id ${id} no encontrado`);
     }
-    return curiosity;
+    return curiosities;
   }
 
   async update(

@@ -9,6 +9,7 @@ import { DailyRoutineModule } from './modules/daily-routine/daily-routine.module
 import { CatModule } from './modules/cat/cat.module';
 import { CuriosityModule } from './modules/curiosity/curiosity.module';
 import { DatabaseProvider } from './database/database.provider';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { DatabaseProvider } from './database/database.provider';
     DailyRoutineModule,
     CatModule,
     CuriosityModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],

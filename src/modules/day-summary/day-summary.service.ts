@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { CreateDaySummaryDto } from './dto/create-day-summary.dto';
 import { UpdateDaySummaryDto } from './dto/update-day-summary.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -12,8 +16,40 @@ export class DaySummaryService {
     private readonly daySummaryRepository: Repository<DaySummary>,
   ) {}
 
+  private async checkDateExists(date: Date, excludeId?: number): Promise<void> {
+    const existingDay = await this.daySummaryRepository
+      .createQueryBuilder('day')
+      .where('DATE(day.date) = DATE(:date)', {
+        date: date.toISOString().split('T')[0],
+      }) // Compara solo YYYY-MM-DD
+      .andWhere(excludeId ? 'day.id != :excludeId' : '1=1', { excludeId })
+      .getOne();
+
+    if (existingDay) {
+      throw new ConflictException(
+        `Ya existe un resumen para la fecha ${date.toISOString().split('T')[0]}`,
+      );
+    }
+  }
+
   async create(createDaySummaryDto: CreateDaySummaryDto): Promise<DaySummary> {
+    await this.checkDateExists(createDaySummaryDto.date);
+
     const day = this.daySummaryRepository.create(createDaySummaryDto);
+    return this.daySummaryRepository.save(day);
+  }
+
+  async update(
+    id: number,
+    updateDaySummaryDto: UpdateDaySummaryDto,
+  ): Promise<DaySummary> {
+    const day = await this.findById(id);
+
+    if (updateDaySummaryDto.date && updateDaySummaryDto.date !== day.date) {
+      await this.checkDateExists(updateDaySummaryDto.date, id);
+    }
+
+    Object.assign(day, updateDaySummaryDto);
     return this.daySummaryRepository.save(day);
   }
 
@@ -29,15 +65,6 @@ export class DaySummaryService {
     }
 
     return day;
-  }
-
-  async update(
-    id: number,
-    updateDaySummaryDto: UpdateDaySummaryDto,
-  ): Promise<DaySummary> {
-    const day = await this.findById(id);
-    Object.assign(day, updateDaySummaryDto);
-    return this.daySummaryRepository.save(day);
   }
 
   async remove(id: number): Promise<void> {
