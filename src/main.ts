@@ -5,6 +5,7 @@ import setupSwagger from './config/swagger.setup';
 import initSetup from './config/init.setup';
 import setupLogging from './config/logging.setup';
 import { ValidationPipe } from '@nestjs/common';
+import setupSeeders from './config/seeder.setup';
 
 const SWAGGER_PATH = '/swagger';
 
@@ -25,7 +26,7 @@ async function bootstrap() {
 
   setupSwagger(app, SWAGGER_PATH);
   initSetup(app);
-  // await setupSeeders(app);
+  await setupSeeders(app);
 
   await app.listen(port);
 

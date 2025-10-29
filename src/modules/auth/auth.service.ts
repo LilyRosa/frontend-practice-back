@@ -1,26 +1,46 @@
-import { Injectable } from '@nestjs/common';
-import { CreateAuthDto } from './dto/create-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { User } from '../user/entities/user.entity';
 
 @Injectable()
-export class AuthService {
-  create(createAuthDto: CreateAuthDto) {
-    return 'This action adds a new auth';
-  }
+export default class AuthService {
+  private readonly logger = new Logger(AuthService.name);
 
-  findAll() {
-    return `This action returns all auth`;
-  }
+  constructor(
+    private readonly jwtService: JwtService,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) {}
 
-  findOne(id: number) {
-    return `This action returns a #${id} auth`;
-  }
+  async login(username: string, password: string) {
+    const user = await this.userRepository.findOne({
+      where: { username },
+    });
 
-  update(id: number, updateAuthDto: UpdateAuthDto) {
-    return `This action updates a #${id} auth`;
-  }
+    if (!user || !(await user.validatePassword(password))) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
-  remove(id: number) {
-    return `This action removes a #${id} auth`;
+    const payload = {
+      username: user.username,
+      userId: user.id,
+    };
+
+    const accessToken = this.jwtService.sign(payload);
+
+    // 🔑 Usar 'user.id' en el logger también
+    this.logger.log(`Authenticated User ${user.id}`);
+
+    return { accessToken };
   }
 }
