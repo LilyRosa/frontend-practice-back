@@ -1,9 +1,12 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 export enum DayState {
-  BAD = 'bad',
-  NORMAL = 'normal',
-  GOOD = 'good',
+  SAD = 'sad',
+  DISAPPOINTED = 'disappointed',
+  STRESSED = 'stressed',
+  NEUTRAL = 'neutral',
+  HAPPY = 'happy',
+  EXCITED = 'excited',
 }
 
 @Entity()

@@ -3,9 +3,12 @@ import { CreateDaySummaryDto } from './create-day-summary.dto';
 import { IsDate, IsEnum, IsString } from 'class-validator';
 
 export enum DayState {
-  BAD = 'bad',
-  NORMAL = 'normal',
-  GOOD = 'good',
+  SAD = 'sad',
+  DISAPPOINTED = 'disappointed',
+  STRESSED = 'stressed',
+  NEUTRAL = 'neutral',
+  HAPPY = 'happy',
+  EXCITED = 'excited',
 }
 
 export class UpdateDaySummaryDto extends PartialType(CreateDaySummaryDto) {

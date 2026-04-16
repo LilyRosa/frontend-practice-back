@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateShoppingDto } from './dto/create-shopping.dto';
 import { UpdateShoppingDto } from './dto/update-shopping.dto';
 import { Shopping } from './entities/shopping.entity';
@@ -13,7 +17,15 @@ export class ShoppingService {
   ) {}
 
   async create(createShoppingDto: CreateShoppingDto): Promise<Shopping> {
+    if (
+      (await this.findAll()).filter(
+        (p) => p.product === createShoppingDto.product,
+      )
+    ) {
+      throw new ConflictException('Ese producto ya existe en la lista');
+    }
     const product = this.shoppingRepository.create(createShoppingDto);
+    product.productGotten = false;
     return this.shoppingRepository.save(product);
   }
 
