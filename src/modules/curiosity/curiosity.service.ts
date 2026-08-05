@@ -4,16 +4,33 @@ import { UpdateCuriosityDto } from './dto/update-curiosity.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Curiosity } from './entities/curiosity.entity';
 import { Repository } from 'typeorm';
+import { Cat } from '../cat/entities/cat.entity';
 
 @Injectable()
 export class CuriosityService {
   constructor(
     @InjectRepository(Curiosity)
     private readonly curiosityRepository: Repository<Curiosity>,
+    @InjectRepository(Cat)
+    private readonly catRepository: Repository<Cat>,
   ) {}
 
   async create(createCuriosityDto: CreateCuriosityDto): Promise<Curiosity> {
-    const curiosity = this.curiosityRepository.create(createCuriosityDto);
+    const cat = await this.catRepository.findOne({
+      where: { id: createCuriosityDto.catId },
+    });
+
+    if (!cat) {
+      throw new NotFoundException(
+        `Gato con id ${createCuriosityDto.catId} no encontrado`,
+      );
+    }
+
+    const curiosity = this.curiosityRepository.create({
+      description: createCuriosityDto.description,
+      cat: cat,
+    });
+
     return this.curiosityRepository.save(curiosity);
   }
 

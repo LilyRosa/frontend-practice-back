@@ -9,15 +9,18 @@ export class Cat {
   @Column()
   name: string;
 
-  @Column({ type: 'date' })
+  @Column({ type: 'timestamp', nullable: true })
   birth: Date; // Usamos Date para fechas
 
-  @Column({ nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   death: Date; // Se permite null si el gato sigue vivo
 
   @Column({ nullable: true })
   photo: string;
 
-  @OneToMany(() => Curiosity, (curiosity) => curiosity.cat)
+  @OneToMany(() => Curiosity, (curiosity) => curiosity.cat, {
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
   curiosities: Curiosity[];
 }

@@ -14,7 +14,7 @@ export class CreatePlacesOfWorldDto {
   @IsString()
   country: string;
 
-  @ApiProperty()
+  /* @ApiProperty()
   @IsBoolean()
-  visited: boolean;
+  visited: boolean;*/
 }

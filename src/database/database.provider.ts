@@ -23,6 +23,15 @@ export const DatabaseProvider: DynamicModule = TypeOrmModule.forRootAsync({
       synchronize: true, // Mantener en true para la creación automática
 
       logging: false,
+
+      // AGREGAR ESTO PARA FORZAR UTC
+      timezone: 'Z', // Fuerza todas las fechas a UTC
+
+      // Opcional: Configuración adicional para PostgreSQL
+      extra: {
+        // Forzar zona horaria UTC en la conexión
+        timezone: 'UTC',
+      },
     } as ConnectOptions;
 
     return dbConfig;

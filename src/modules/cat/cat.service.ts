@@ -4,10 +4,13 @@ import { UpdateCatDto } from './dto/update-cat.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Cat } from './entities/cat.entity';
 import { Repository } from 'typeorm';
+import { Curiosity } from '../curiosity/entities/curiosity.entity';
 
 @Injectable()
 export class CatService {
   constructor(
+    @InjectRepository(Curiosity)
+    private readonly curiosityRepository: Repository<Curiosity>,
     @InjectRepository(Cat)
     private readonly catRepository: Repository<Cat>,
   ) {}
@@ -41,6 +44,7 @@ export class CatService {
 
   async remove(id: number): Promise<void> {
     const cat = await this.findById(id);
+    await this.curiosityRepository.delete({ cat: { id: id } });
     await this.catRepository.remove(cat);
   }
 }

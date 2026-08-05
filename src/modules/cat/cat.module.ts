@@ -9,5 +9,6 @@ import { Curiosity } from '../curiosity/entities/curiosity.entity';
   imports: [TypeOrmModule.forFeature([Cat, Curiosity])],
   controllers: [CatController],
   providers: [CatService],
+  exports: [TypeOrmModule],
 })
 export class CatModule {}

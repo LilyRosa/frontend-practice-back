@@ -16,6 +16,7 @@ export class PlacesOfWorldService {
     createPlacesOfWorldDto: CreatePlacesOfWorldDto,
   ): Promise<PlacesOfWorld> {
     const place = this.placesOfWorldRepository.create(createPlacesOfWorldDto);
+    place.visited = false;
     return this.placesOfWorldRepository.save(place);
   }
 
