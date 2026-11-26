@@ -16,6 +16,7 @@ export class DailyRoutineService {
     createDailyRoutineDto: CreateDailyRoutineDto,
   ): Promise<DailyRoutine> {
     const activity = this.dailyRoutineRepository.create(createDailyRoutineDto);
+    activity.activityDone = false;
     return this.dailyRoutineRepository.save(activity);
   }
 

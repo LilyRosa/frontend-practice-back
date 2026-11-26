@@ -6,7 +6,7 @@ export class CreateDailyRoutineDto {
   @IsString()
   activity: string;
 
-  @ApiProperty()
+  /*@ApiProperty()
   @IsBoolean()
-  activityDone: boolean;
+  activityDone: boolean;*/
 }

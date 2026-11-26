@@ -20,7 +20,7 @@ export class ShoppingService {
     if (
       (await this.findAll()).filter(
         (p) => p.product === createShoppingDto.product,
-      )
+      ).length > 0
     ) {
       throw new ConflictException('Ese producto ya existe en la lista');
     }
