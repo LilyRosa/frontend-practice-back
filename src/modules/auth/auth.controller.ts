@@ -12,6 +12,7 @@ import {
 import AuthService from './auth.service';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Controller('auth')
 @ApiTags('auth')
@@ -31,5 +32,10 @@ export default class AuthController {
     return {
       accessToken: accessToken,
     };
+  }
+
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto.username, dto.password);
   }
 }

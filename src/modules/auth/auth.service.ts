@@ -43,4 +43,21 @@ export default class AuthService {
 
     return { accessToken };
   }
+
+  async register(username: string, password: string) {
+    const existing = await this.userRepository.findOne({
+      where: { username },
+    });
+
+    if (existing) {
+      throw new ConflictException('El nombre de usuario ya existe');
+    }
+
+    const user = this.userRepository.create({ username, password });
+    await this.userRepository.save(user);
+
+    this.logger.log(`Registered User ${user.id}`);
+
+    return { message: 'Usuario registrado correctamente' };
+  }
 }
